@@ -8,6 +8,10 @@ PostgreSQL and never shares a database with `gge_bot`.
 - Container port: `127.0.0.1:5174` (loopback only; Caddy terminates TLS)
 - Sign-in: panel IdP only, `https://auth.sunsetproject.online`
 
+The SPA HTML shell is served with `Cache-Control: no-cache` so browsers
+revalidate it after deployment. Versioned static assets retain their existing
+cache behavior.
+
 ## 1. Build and pin the image
 
 Build on the host from the exact commit you intend to release, then pin that

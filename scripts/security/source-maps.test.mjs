@@ -69,6 +69,28 @@ for path in assets/app.js.map assets/app.JS.MAP assets/app.js%2emap; do
 done
 wget -qO /usr/share/nginx/html/js-response http://127.0.0.1:5173/assets/app.js
 wget -qO /usr/share/nginx/html/page-response http://127.0.0.1:5173/dashboard
+${
+  config === "nginx.kaneo.conf"
+    ? `
+for path in / /index.html /dashboard/workspace/example; do
+  wget -S -O /tmp/page "http://127.0.0.1:5173$path" 2>/tmp/headers
+  grep -qi 'Cache-Control: no-cache' /tmp/headers
+  grep -qi 'X-Content-Type-Options: nosniff' /tmp/headers
+  grep -qi 'X-Frame-Options: SAMEORIGIN' /tmp/headers
+  grep -qi 'X-XSS-Protection: 0' /tmp/headers
+  grep -qi 'Referrer-Policy: strict-origin-when-cross-origin' /tmp/headers
+done
+etag=$(awk 'tolower($1) == "etag:" { gsub(/\\r/, "", $2); print $2 }' /tmp/headers)
+test -n "$etag"
+printf 'GET /dashboard HTTP/1.1\\r\\nHost: localhost\\r\\nIf-None-Match: %s\\r\\nConnection: close\\r\\n\\r\\n' "$etag" | nc 127.0.0.1 5173 > /tmp/headers
+grep -q '304 Not Modified' /tmp/headers
+grep -qi 'Cache-Control: no-cache' /tmp/headers
+grep -qi 'X-Frame-Options: SAMEORIGIN' /tmp/headers
+wget -S -O /tmp/asset http://127.0.0.1:5173/assets/app.js 2>/tmp/headers
+if grep -qi 'Cache-Control: no-cache' /tmp/headers; then exit 1; fi
+`
+    : ""
+}
 `,
         ],
         { encoding: "utf8", timeout: 30_000 },
