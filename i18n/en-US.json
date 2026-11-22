@@ -2870,7 +2870,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"myTasks": "My tasks",
-			"invitePeople": "Invite people"
+			"invitePeople": "Invite people",
+			"adminPanel": "Admin panel"
 		},
 		"projectList": {
 			"viewProject": "View Project",
