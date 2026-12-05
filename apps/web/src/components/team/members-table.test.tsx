@@ -225,6 +225,24 @@ function makeMember(userId: string, role: string, name: string) {
   } as unknown as WorkspaceUser;
 }
 
+it("renders multiple members without email addresses", () => {
+  const first = makeMember("first-user", "member", "First Member");
+  const second = makeMember("second-user", "member", "Second Member");
+  first.user.email = null as unknown as string;
+  second.user.email = null as unknown as string;
+
+  render(
+    <MembersTable
+      workspaceId="workspace-1"
+      invitations={[]}
+      users={[first, second]}
+    />,
+  );
+
+  expect(screen.getByText("First Member")).toBeVisible();
+  expect(screen.getByText("Second Member")).toBeVisible();
+});
+
 describe("MembersTable project access", () => {
   const members = [
     makeMember("owner-user", "owner", "Olive Owner"),
